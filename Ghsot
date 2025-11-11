@@ -1,0 +1,3099 @@
+--[[
+
+(PAYAM)
+____________________
+50+ SCRIPT FE             /
+___________________/
+...........
+_______________________________
+Main&FUN&Main2&sttings            /
+_______________________            /
+Main> [TOOL] [ANTI] [COMBO]
+
+MAIN2> [ESP] [MAIN]
+
+SCRIPTS&GAMS
+______________________
+1-blade ball (script 1)
+______________________
+2-the strong batllgraund (script 2)
+______________________
+3- 99 night in the forset (script 4)
+______________________
+4- ink game (script 3)
+______________________
+5- Brookhaven (script 4)
+
+______________________
+
+____________________
+FE scripts |14 BUTTON
+~~~~~~~~|
+1. FE Emotes GUI
+2. FE Trolling GUI
+3. Chat Spy
+4. Server Hop FE
+5. Fly Anti Chat
+6. CMD Admin
+7. Dex
+8. Invisible FE
+9. Super Ring
+10. MozCraft
+11. Tiger X V3.5
+12. Super Ring
+13. Driving Car OP
+14. Wither
+15. Fly gui
+16. Super Ring Projeto
+17. FE Invisible Fly
+18. FE Fighter Animation
+19. FE Spider Animation
+20. Fake Gamepasses V2
+
+]]
+
+-- 1. Load WindUI
+local WindUI
+do
+    local ok, result = pcall(function()
+        return require("./src/Init")
+    end)
+    if ok then
+        WindUI = result
+    else
+        WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
+    end
+end
+
+-- 2. Create Premium Window
+local Window = WindUI:CreateWindow({
+    Title = " Payam Hub V10 Premium",
+    Author = "by .ftgs • Footagesus | Enhanced UI",
+    Folder = "payamv10hub",
+    NewElements = true,
+    HideSearchBar = false,
+    Size = UDim2.fromOffset(750, 600),
+    
+    OpenButton = {
+        Title = " Open Payam Hub V10",
+        CornerRadius = UDim.new(0.8, 0),
+        StrokeThickness = 2,
+        Enabled = true,
+        Draggable = true,
+        OnlyMobile = false,
+        Color = ColorSequence.new(
+            Color3.fromHex("#FF6B6B"),
+            Color3.fromHex("#1a1a1a"),
+            Color3.fromHex("#0a0a0a")
+        )
+    }
+})
+
+-- 3. Add Premium Tags
+do
+    Window:Tag({
+        Title = "v" .. WindUI.Version .. " Premium  Enhanced UI  Payam Hub",
+        Icon = "crown",
+        Color = Color3.fromHex("#FF6B6B")
+    })
+    
+    Window:Tag({
+        Title = "Enhanced UI",
+        Icon = "sparkles",
+        Color = Color3.fromHex("#FF6B6B")
+    })
+end
+
+-- 4. Add Premium Theme
+do
+    WindUI:AddTheme({
+        Name = "PayamPremium",
+        
+        Accent = Color3.fromHex("#FF6B6B"),
+        Dialog = Color3.fromHex("#0a0a0a"),
+        Outline = Color3.fromHex("#FF6B6B"),
+        Text = Color3.fromHex("#ffffff"),
+        Placeholder = Color3.fromHex("#666666"),
+        Button = Color3.fromHex("#111111"),
+        Icon = Color3.fromHex("#FF6B6B"),
+        
+        WindowBackground = Color3.fromHex("#000000"),
+        
+        TopbarButtonIcon = Color3.fromHex("#FF6B6B"),
+        TopbarTitle = Color3.fromHex("#ffffff"),
+        TopbarAuthor = Color3.fromHex("#888888"),
+        TopbarIcon = Color3.fromHex("#FF6B6B"),
+        
+        TabBackground = Color3.fromHex("#0a0a0a"),
+        TabTitle = Color3.fromHex("#ffffff"),
+        TabIcon = Color3.fromHex("#FF6B6B"),
+        
+        ElementBackground = Color3.fromHex("#0a0a0a"),
+        ElementTitle = Color3.fromHex("#ffffff"),
+        ElementDesc = Color3.fromHex("#cccccc"),
+        ElementIcon = Color3.fromHex("#FF6B6B"),
+    })
+    
+    WindUI:SetTheme("PayamPremium")
+end
+
+-- 5. Add Version Tag
+Window:Tag({
+    Title = "v" .. WindUI.Version,
+    Color = Color3.fromHex("#FF6B6B")
+})
+
+-- Create MainTab and Sections - CLEANED VERSION
+local MainTab = Window:Tab({
+    Title = "Main",
+    Icon = "star"
+})
+
+-- First Section in Main Tab
+local MainSection = MainTab:Section({
+    Title = "Main",
+    Icon = "star"  --  
+})
+
+-- Second Section in Main Tab - ANTI FEATURES (FIXED)
+local SecondSection = MainTab:Section({
+    Title = "ANTI",
+    Icon = "shield"
+})
+
+-- Anti Void Toggle
+local antiVoidEnabled = false
+local antiVoidConnection
+
+SecondSection:Toggle({
+    Title = "Anti Void",
+    Desc = "Teleport to spawn when falling into void",
+    Default = false,
+    Callback = function(state)
+        antiVoidEnabled = state
+        
+        if antiVoidEnabled then
+            -- Function to check if player is in void
+            local function checkVoid()
+                local player = game.Players.LocalPlayer
+                local character = player.Character
+                
+                if character then
+                    local humanoid = character:FindFirstChild("Humanoid")
+                    local rootPart = character:FindFirstChild("HumanoidRootPart")
+                    
+                    if humanoid and rootPart then
+                        -- Check if player is below a certain Y level (void)
+                        if rootPart.Position.Y < -100 then
+                            -- Teleport to spawn
+                            local spawnLocation = game:GetService("ReplicatedStorage"):FindFirstChild("SpawnLocation") 
+                                or workspace:FindFirstChild("SpawnLocation")
+                            
+                            if spawnLocation then
+                                rootPart.CFrame = spawnLocation.CFrame + Vector3.new(0, 5, 0)
+                            else
+                                -- If no spawn location found, teleport to default position
+                                rootPart.CFrame = CFrame.new(0, 50, 0)
+                            end
+                        end
+                    end
+                end
+            end
+            
+            -- Start checking for void
+            antiVoidConnection = game:GetService("RunService").Heartbeat:Connect(checkVoid)
+            
+            -- Also connect to character added event for respawn
+            game.Players.LocalPlayer.CharacterAdded:Connect(function(character)
+                if antiVoidEnabled then
+                    task.wait(1) -- Wait for character to fully load
+                    checkVoid()
+                end
+            end)
+            
+        else
+            -- Disconnect anti void
+            if antiVoidConnection then
+                antiVoidConnection:Disconnect()
+                antiVoidConnection = nil
+            end
+        end
+    end
+})
+
+-- Anti AFK Toggle
+local antiAFKEnabled = false
+local antiAFKLoop
+local lastMovementTime = 0
+
+SecondSection:Toggle({
+    Title = "Anti AFK",
+    Desc = "Prevents AFK kick - Next move in: 15s",
+    Default = false,
+    Callback = function(state)
+        antiAFKEnabled = state
+        
+        if antiAFKEnabled then
+            -- Function to simulate movement and update description
+            local function simulateMovement()
+                local player = game.Players.LocalPlayer
+                local character = player.Character
+                
+                if character then
+                    local humanoid = character:FindFirstChild("Humanoid")
+                    local rootPart = character:FindFirstChild("HumanoidRootPart")
+                    
+                    if humanoid and rootPart then
+                        -- Small movement and jump
+                        humanoid:Move(Vector3.new(1, 0, 0)) -- Move right
+                        task.wait(0.1)
+                        humanoid:Move(Vector3.new(-1, 0, 0)) -- Move left back
+                        humanoid:ChangeState(Enum.HumanoidStateType.Jumping) -- Jump
+                        
+                        lastMovementTime = tick()
+                    end
+                end
+            end
+            
+            -- Function to update description with countdown
+            local function updateDescription()
+                while antiAFKEnabled do
+                    local currentTime = tick()
+                    local timeSinceLastMove = currentTime - lastMovementTime
+                    local timeUntilNextMove = math.max(0, 15 - timeSinceLastMove)
+                    
+                    -- Update the description with countdown
+                    SecondSection:UpdateToggle("Anti AFK", {
+                        Desc = string.format("Prevents AFK kick - Next move in: %ds", math.ceil(timeUntilNextMove))
+                    })
+                    
+                    task.wait(1) -- Update every second
+                end
+            end
+            
+            -- Initial movement
+            simulateMovement()
+            
+            -- Start anti AFK loop
+            antiAFKLoop = task.spawn(function()
+                while antiAFKEnabled do
+                    simulateMovement()
+                    task.wait(15) -- Wait 15 seconds
+                end
+            end)
+            
+            -- Start description update loop
+            task.spawn(updateDescription)
+            
+            -- Also connect to character added event for respawn
+            game.Players.LocalPlayer.CharacterAdded:Connect(function(character)
+                if antiAFKEnabled then
+                    task.wait(2) -- Wait for character to fully load
+                    -- Restart the anti AFK loop for new character
+                    if antiAFKLoop then
+                        task.cancel(antiAFKLoop)
+                    end
+                    
+                    simulateMovement() -- Initial movement for new character
+                    
+                    antiAFKLoop = task.spawn(function()
+                        while antiAFKEnabled do
+                            simulateMovement()
+                            task.wait(15) -- Wait 15 seconds
+                        end
+                    end)
+                end
+            end)
+            
+        else
+            -- Stop anti AFK
+            if antiAFKLoop then
+                task.cancel(antiAFKLoop)
+                antiAFKLoop = nil
+            end
+            -- Reset description
+            SecondSection:UpdateToggle("Anti AFK", {
+                Desc = "Prevents AFK kick by moving every 15 seconds"
+            })
+        end
+    end
+})
+
+-- Anti Fling Toggle
+local antiFlingEnabled = false
+local antiFlingLoop
+
+SecondSection:Toggle({
+    Title = "Anti Fling",
+    Desc = "You clip through other players while they noclip",
+    Default = false,
+    Callback = function(state)
+        antiFlingEnabled = state
+        
+        if antiFlingEnabled then
+            -- Function to set collision states
+            local function updateCollisions()
+                local player = game.Players.LocalPlayer
+                local localChar = player.Character
+                
+                if localChar then
+                    -- Make local player's parts CanCollide = true (you clip)
+                    for _, part in pairs(localChar:GetDescendants()) do
+                        if part:IsA("BasePart") then
+                            part.CanCollide = true
+                        end
+                    end
+                    
+                    -- Make other players' parts CanCollide = false (they noclip)
+                    for _, otherPlayer in pairs(game.Players:GetPlayers()) do
+                        if otherPlayer ~= player then
+                            local otherChar = otherPlayer.Character
+                            if otherChar then
+                                for _, part in pairs(otherChar:GetDescendants()) do
+                                    if part:IsA("BasePart") then
+                                        part.CanCollide = false
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+            
+            -- Start anti fling loop
+            antiFlingLoop = game:GetService("RunService").Stepped:Connect(updateCollisions)
+            
+            -- Connect to local player character added
+            game.Players.LocalPlayer.CharacterAdded:Connect(function(char)
+                if antiFlingEnabled then
+                    task.wait(2) -- Wait for character to load
+                    updateCollisions()
+                end
+            end)
+            
+            -- Connect to other players joining and respawning
+            local function setupPlayerConnections(otherPlayer)
+                if otherPlayer ~= game.Players.LocalPlayer then
+                    otherPlayer.CharacterAdded:Connect(function(char)
+                        if antiFlingEnabled then
+                            task.wait(1) -- Wait for character to load
+                            updateCollisions()
+                        end
+                    end)
+                end
+            end
+            
+            -- Setup connections for existing players
+            for _, otherPlayer in pairs(game.Players:GetPlayers()) do
+                setupPlayerConnections(otherPlayer)
+            end
+            
+            -- Setup connections for new players
+            game.Players.PlayerAdded:Connect(function(otherPlayer)
+                if antiFlingEnabled then
+                    setupPlayerConnections(otherPlayer)
+                end
+            end)
+            
+        else
+            -- Stop anti fling
+            if antiFlingLoop then
+                antiFlingLoop:Disconnect()
+                antiFlingLoop = nil
+            end
+            
+            -- Reset collision for all players
+            local function resetCollisions()
+                for _, player in pairs(game.Players:GetPlayers()) do
+                    local char = player.Character
+                    if char then
+                        for _, part in pairs(char:GetDescendants()) do
+                            if part:IsA("BasePart") then
+                                part.CanCollide = true
+                            end
+                        end
+                    end
+                end
+            end
+            
+            resetCollisions()
+        end
+    end
+})
+
+-- Tools Section in Main Tab
+local ToolsSection = MainTab:Section({
+    Title = "Tools",
+    Icon = "wrench"  --  
+})
+
+-- 1. Reset Player Button (Main Section)
+MainSection:Button({
+    Title = "Reset Player",
+    Callback = function()
+        local player = game.Players.LocalPlayer
+        if player and player.Character then
+            player.Character:BreakJoints()  -- reset character
+        end
+    end
+})
+
+-- 2. Loop Reset Player Toggle (Main Section)
+local loopResetEnabled = false
+local loopResetButton
+
+MainSection:Toggle({
+    Title = "Loop Reset Player",
+    Desc = "Continuously reset the player",
+    Default = false,
+    Callback = function(state)
+        loopResetEnabled = state
+        if loopResetEnabled then
+            loopResetButton = task.spawn(function()
+                local player = game.Players.LocalPlayer
+                while loopResetEnabled do
+                    if player and player.Character then
+                        player.Character:BreakJoints()
+                    end
+                    task.wait(2) -- wait 2 seconds between resets
+                end
+            end)
+        end
+    end
+})
+
+-- 3. Infinite Jump Toggle (Main Section)
+local UIS = game:GetService("UserInputService")
+local player = game.Players.LocalPlayer
+local InfiniteJumpConnection
+
+MainSection:Toggle({
+    Title = "Infinite Jump",
+    Desc = "Allows jumping anywhere",
+    Default = false,
+    Callback = function(state)
+        if state then
+            -- Connect JumpRequest
+            InfiniteJumpConnection = UIS.JumpRequest:Connect(function()
+                local char = player.Character
+                if char and char:FindFirstChild("Humanoid") then
+                    -- Force jump regardless of floor
+                    char.Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+                end
+            end)
+        else
+            -- Disconnect JumpRequest
+            if InfiniteJumpConnection then
+                InfiniteJumpConnection:Disconnect()
+                InfiniteJumpConnection = nil
+            end
+        end
+    end
+})
+
+-- 4. Noclip Toggle (Main Section)
+MainSection:Toggle({
+    Title = "Noclip",
+    Desc = "Walk through everything",
+    Default = false,
+    Callback = function(state)
+        local player = game.Players.LocalPlayer
+
+        -- Function to set CanCollide for all BaseParts in character
+        local function SetCanCollide(canCollide)
+            local char = player.Character
+            if char then
+                for _, part in pairs(char:GetDescendants()) do
+                    if part:IsA("BasePart") then
+                        part.CanCollide = canCollide
+                    end
+                end
+            end
+        end
+
+        -- Disconnect previous loop if exists
+        if getgenv().noclipLoop then
+            getgenv().noclipLoop:Disconnect()
+            getgenv().noclipLoop = nil
+        end
+
+        if state then
+            -- Continuous loop for Noclip
+            getgenv().noclipLoop = game:GetService("RunService").Stepped:Connect(function()
+                SetCanCollide(false)
+            end)
+        else
+            -- Restore CanCollide
+            SetCanCollide(true)
+        end
+    end
+})
+
+-- TP Tool Toggle (Tools Section)
+local tpToolEnabled = false
+local tpToolConnection
+
+ToolsSection:Toggle({
+    Title = "TP Tool",
+    Desc = "Click anywhere to teleport (Toggle On/Off)",
+    Default = false,
+    Callback = function(state)
+        tpToolEnabled = state
+        
+        if tpToolEnabled then
+            -- Create and equip tool
+            local player = game.Players.LocalPlayer
+            local backpack = player:FindFirstChild("Backpack")
+            local character = player.Character
+            
+            -- Create tool if it doesn't exist
+            local tpTool = backpack and backpack:FindFirstChild("TPTool") or Instance.new("Tool")
+            tpTool.Name = "TPTool"
+            tpTool.RequiresHandle = false
+            tpTool.CanBeDropped = false
+            
+            -- Tool icon and text
+            tpTool.ToolTip = "Click to teleport"
+            
+            -- Tool activation function
+            tpTool.Activated:Connect(function()
+                if tpToolEnabled then
+                    local character = player.Character
+                    local humanoidRootPart = character and character:FindFirstChild("HumanoidRootPart")
+                    
+                    if humanoidRootPart then
+                        -- Get mouse position
+                        local mouse = player:GetMouse()
+                        local targetPosition = mouse.Hit.Position
+                        
+                        -- Teleport to target position
+                        humanoidRootPart.CFrame = CFrame.new(targetPosition + Vector3.new(0, 3, 0))
+                        
+                        -- Show notification
+                        if Window and Window.Notify then
+                            Window:Notify({
+                                Title = "TP Tool",
+                                Content = "Teleported to selected location!",
+                                Duration = 3,
+                            })
+                        end
+                    end
+                end
+            end)
+            
+            -- Parent tool to backpack
+            if backpack then
+                tpTool.Parent = backpack
+                
+                -- Equip tool automatically
+                if character then
+                    local humanoid = character:FindFirstChildOfClass("Humanoid")
+                    if humanoid then
+                        humanoid:EquipTool(tpTool)
+                    end
+                end
+            end
+            
+            -- Connect to character added for respawn
+            tpToolConnection = player.CharacterAdded:Connect(function(newCharacter)
+                task.wait(2) -- Wait for character to load
+                if tpToolEnabled then
+                    local newBackpack = player:FindFirstChild("Backpack")
+                    if newBackpack then
+                        -- Remove any existing TP tools first
+                        for _, tool in pairs(newBackpack:GetChildren()) do
+                            if tool.Name == "TPTool" then
+                                tool:Destroy()
+                            end
+                        end
+                        
+                        -- Create new tool
+                        local newTpTool = tpTool:Clone()
+                        newTpTool.Parent = newBackpack
+                        
+                        task.wait(0.5)
+                        local humanoid = newCharacter:FindFirstChildOfClass("Humanoid")
+                        if humanoid then
+                            humanoid:EquipTool(newTpTool)
+                        end
+                    end
+                end
+            end)
+            
+        else
+            -- Disable TP Tool - Remove ALL TP tools
+            local player = game.Players.LocalPlayer
+            
+            -- Remove tools from backpack
+            local backpack = player:FindFirstChild("Backpack")
+            if backpack then
+                for _, tool in pairs(backpack:GetChildren()) do
+                    if tool.Name == "TPTool" then
+                        tool:Destroy()
+                    end
+                end
+            end
+            
+            -- Remove tools from character
+            local character = player.Character
+            if character then
+                for _, tool in pairs(character:GetChildren()) do
+                    if tool:IsA("Tool") and tool.Name == "TPTool" then
+                        tool:Destroy()
+                    end
+                end
+            end
+            
+            -- Disconnect connection
+            if tpToolConnection then
+                tpToolConnection:Disconnect()
+                tpToolConnection = nil
+            end
+            
+            -- Show notification
+            if Window and Window.Notify then
+                Window:Notify({
+                    Title = "TP Tool",
+                    Content = "TP Tool disabled and removed!",
+                    Duration = 3,
+                })
+            end
+        end
+    end
+})
+
+-- Scripts Tab
+local ScriptsTab = Window:Tab({
+    Title = "Scripts",
+    Icon = "file"
+})
+
+-- Scripts Section
+local ScriptsSection = ScriptsTab:Section({
+    Title = "Script Viewer"
+})
+
+-- Script FE Section with custom icon
+local ScriptFESection = ScriptsTab:Section({
+    Title = "Script FE",
+    Icon = "rbxassetid://135193712343472"
+})
+
+-- FE Emotes GUI Button in Script FESection
+ScriptFESection:Button({
+    Title = "FE Emotes GUI",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/7yd7/Hub/refs/heads/Branch/GUIS/Emotes.lua"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "FE Emotes GUI",
+                Content = "FE Emotes GUI loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("FE Emotes GUI loaded successfully!")
+        end
+    end
+})
+
+-- Add Code block showing Pastebin script
+local CodeBlock = ScriptsSection:Code({
+    Title = "payamguiv3.1",
+    Code = [[ https://pastebin.com/raw/dUELM4nw
+]]
+})
+
+-- SETTINGS TAB
+local SettingsTab = Window:Tab({
+    Title = "Settings",
+    Icon = "palette"
+})
+
+local SettingsSection = SettingsTab:Section({
+    Title = "UI Customization"
+})
+
+-- 45. Color Picker for Window Background
+SettingsSection:Colorpicker({
+    Title = "Window Background Color",
+    Desc = "Change the main window background color",
+    Default = Color3.fromRGB(0, 0, 0),
+    Transparency = 0,
+    Locked = false,
+    Callback = function(color) 
+        WindUI:AddTheme({
+            Name = "CustomWindow",
+            Background = color,
+            Topbar = color,
+            Section = color,
+            Element = color,
+            Accent = Color3.fromRGB(255, 107, 107),
+            Icon = Color3.fromRGB(255, 107, 107)
+        })
+        WindUI:SetTheme("CustomWindow")
+    end
+})
+
+-- 46. Color Picker for Text Color
+SettingsSection:Colorpicker({
+    Title = "Text Color",
+    Desc = "Change the UI text color",
+    Default = Color3.fromRGB(255, 255, 255),
+    Transparency = 0,
+    Locked = false,
+    Callback = function(color) 
+        WindUI:AddTheme({
+            Name = "CustomText",
+            Text = color,
+            SubText = Color3.fromRGB(200, 200, 200),
+            TopbarText = color
+        })
+        WindUI:SetTheme("CustomText")
+    end
+})
+
+-- 47. Reset to Default Theme Button
+SettingsSection:Button({
+    Title = "Reset to Default Theme",
+    Callback = function()
+        WindUI:SetTheme("PayamPremium")
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Theme Reset",
+                Content = "Theme reset to default Payam Premium!",
+                Duration = 3,
+            })
+        end
+    end
+})
+
+-- FINAL NOTIFICATION
+task.wait(2)
+WindUI:Notify({
+    Title = "Payam Hub V10 Premium",
+    Content = "UI Loaded Successfully! Enjoy the features!",
+    Duration = 5,
+    Icon = "crown"
+})
+
+print(" Payam Hub V10 Premium - Fully Loaded!")
+print(" Features: 47+ Functions")
+print(" Theme: Dark Premium")
+print(" Ready to use!")
+
+
+-- No Fog Toggle (Main Section)
+local noFogEnabled = false
+local originalFogStart = nil
+local originalFogEnd = nil
+
+MainSection:Toggle({
+    Title = "No Fog",
+    Desc = "Remove game fog for better visibility",
+    Default = false,
+    Callback = function(state)
+        noFogEnabled = state
+        
+        if noFogEnabled then
+            -- Save original fog settings
+            originalFogStart = game.Lighting.FogStart
+            originalFogEnd = game.Lighting.FogEnd
+            
+            -- Remove fog
+            game.Lighting.FogStart = 1000000
+            game.Lighting.FogEnd = 1000000
+            
+        else
+            -- Restore original fog settings
+            if originalFogStart then
+                game.Lighting.FogStart = originalFogStart
+            end
+            if originalFogEnd then
+                game.Lighting.FogEnd = originalFogEnd
+            end
+        end
+    end
+})
+
+-- WalkSpeed Toggle (Main Section)
+local walkSpeedEnabled = false
+local walkSpeedValue = 50
+local walkSpeedConnection
+
+MainSection:Toggle({
+    Title = "WalkSpeed",
+    Desc = "Increase player movement speed",
+    Default = false,
+    Callback = function(state)
+        walkSpeedEnabled = state
+        
+        local function setWalkSpeed()
+            local player = game.Players.LocalPlayer
+            local character = player.Character
+            if character then
+                local humanoid = character:FindFirstChildOfClass("Humanoid")
+                if humanoid then
+                    if walkSpeedEnabled then
+                        humanoid.WalkSpeed = walkSpeedValue
+                    else
+                        humanoid.WalkSpeed = 16 -- Default walk speed
+                    end
+                end
+            end
+        end
+        
+        if walkSpeedEnabled then
+            -- Apply to current character
+            setWalkSpeed()
+            
+            -- Connect to character added for respawn
+            walkSpeedConnection = game.Players.LocalPlayer.CharacterAdded:Connect(function(character)
+                task.wait(1) -- Wait for character to load
+                if walkSpeedEnabled then
+                    setWalkSpeed()
+                end
+            end)
+        else
+            -- Disconnect and reset
+            if walkSpeedConnection then
+                walkSpeedConnection:Disconnect()
+                walkSpeedConnection = nil
+            end
+            setWalkSpeed() -- Reset to default
+        end
+    end
+})
+
+-- WalkSpeed Slider (Main Section)
+local walkSpeedSlider = MainSection:Slider({
+    Title = "WalkSpeed Value",
+    Desc = "Set walk speed value (1-9999)",
+    Step = 1,
+    Value = {
+        Min = 1,
+        Max = 9999,
+        Default = 50,
+    },
+    Callback = function(value)
+        walkSpeedValue = value
+        -- Apply immediately if walk speed is enabled
+        if walkSpeedEnabled then
+            local player = game.Players.LocalPlayer
+            local character = player.Character
+            if character then
+                local humanoid = character:FindFirstChildOfClass("Humanoid")
+                if humanoid then
+                    humanoid.WalkSpeed = walkSpeedValue
+                end
+            end
+        end
+    end
+})
+
+-- JumpPower Toggle (Main Section)
+local jumpPowerEnabled = false
+local jumpPowerValue = 50
+local jumpPowerConnection
+
+MainSection:Toggle({
+    Title = "JumpPower",
+    Desc = "Increase player jump height",
+    Default = false,
+    Callback = function(state)
+        jumpPowerEnabled = state
+        
+        local function setJumpPower()
+            local player = game.Players.LocalPlayer
+            local character = player.Character
+            if character then
+                local humanoid = character:FindFirstChildOfClass("Humanoid")
+                if humanoid then
+                    if jumpPowerEnabled then
+                        humanoid.JumpPower = jumpPowerValue
+                    else
+                        humanoid.JumpPower = 50 -- Default jump power
+                    end
+                end
+            end
+        end
+        
+        if jumpPowerEnabled then
+            -- Apply to current character
+            setJumpPower()
+            
+            -- Connect to character added for respawn
+            jumpPowerConnection = game.Players.LocalPlayer.CharacterAdded:Connect(function(character)
+                task.wait(1) -- Wait for character to load
+                if jumpPowerEnabled then
+                    setJumpPower()
+                end
+            end)
+        else
+            -- Disconnect and reset
+            if jumpPowerConnection then
+                jumpPowerConnection:Disconnect()
+                jumpPowerConnection = nil
+            end
+            setJumpPower() -- Reset to default
+        end
+    end
+})
+
+-- JumpPower Slider (Main Section)
+local jumpPowerSlider = MainSection:Slider({
+    Title = "JumpPower Value",
+    Desc = "Set jump power value (1-9999)",
+    Step = 1,
+    Value = {
+        Min = 1,
+        Max = 9999,
+        Default = 50,
+    },
+    Callback = function(value)
+        jumpPowerValue = value
+        -- Apply immediately if jump power is enabled
+        if jumpPowerEnabled then
+            local player = game.Players.LocalPlayer
+            local character = player.Character
+            if character then
+                local humanoid = character:FindFirstChildOfClass("Humanoid")
+                if humanoid then
+                    humanoid.JumpPower = jumpPowerValue
+                end
+            end
+        end
+    end
+})
+
+-- Hitbox Toggle in Main Section
+local hitboxEnabled = false
+local hitboxLoop
+local hitboxSize = 19
+
+MainSection:Toggle({
+    Title = "Hitbox On/Off",
+    Desc = "Increase player hitbox size for easier targeting",
+    Default = false,
+    Callback = function(state)
+        hitboxEnabled = state
+        
+        if hitboxEnabled then
+            -- Enable Hitbox Loop
+            hitboxLoop = game:GetService("RunService").RenderStepped:Connect(function()
+                if not hitboxEnabled then return end
+                
+                for i, v in pairs(game:GetService("Players"):GetPlayers()) do
+                    if v.Name ~= game.Players.LocalPlayer.Name and v.Character then
+                        pcall(function()
+                            local character = v.Character
+                            local humanoid = character:FindFirstChildOfClass("Humanoid")
+                            
+                            -- If player is alive
+                            if humanoid and humanoid.Health > 0 then
+                                local hrp = character:FindFirstChild("HumanoidRootPart")
+                                local head = character:FindFirstChild("Head")
+                                
+                                if hrp then
+                                    hrp.Size = Vector3.new(hitboxSize, hitboxSize, hitboxSize)
+                                    hrp.Transparency = 0.5
+                                    hrp.BrickColor = BrickColor.new("Really blue")
+                                    hrp.Material = Enum.Material.Neon
+                                    hrp.CanCollide = false
+                                end
+                                
+                                if head then
+                                    head.Size = Vector3.new(hitboxSize, hitboxSize, hitboxSize)
+                                    head.Transparency = 0.5
+                                    head.BrickColor = BrickColor.new("Really red")
+                                    head.Material = Enum.Material.Neon
+                                    head.CanCollide = false
+                                end
+                            else
+                                -- If player is dead, remove hitbox
+                                local hrp = character:FindFirstChild("HumanoidRootPart")
+                                local head = character:FindFirstChild("Head")
+                                
+                                if hrp then
+                                    hrp.Size = Vector3.new(2, 2, 1)
+                                    hrp.Transparency = 0
+                                end
+                                
+                                if head then
+                                    head.Size = Vector3.new(1, 1, 1)
+                                    head.Transparency = 0
+                                end
+                            end
+                        end)
+                    end
+                end
+            end)
+            
+            -- Connect to character added events
+            local function setupPlayerConnections(player)
+                if player ~= game.Players.LocalPlayer then
+                    player.CharacterAdded:Connect(function(character)
+                        if hitboxEnabled then
+                            task.wait(1) -- Wait for character to load
+                        end
+                    end)
+                end
+            end
+            
+            -- Setup connections for existing players
+            for _, player in pairs(game.Players:GetPlayers()) do
+                setupPlayerConnections(player)
+            end
+            
+            -- Setup connections for new players
+            game.Players.PlayerAdded:Connect(function(player)
+                if hitboxEnabled then
+                    setupPlayerConnections(player)
+                end
+            end)
+            
+        else
+            -- Disable Hitbox
+            if hitboxLoop then
+                hitboxLoop:Disconnect()
+                hitboxLoop = nil
+            end
+            
+            -- Reset size for all players
+            for i, v in pairs(game:GetService("Players"):GetPlayers()) do
+                if v.Character then
+                    pcall(function()
+                        local hrp = v.Character:FindFirstChild("HumanoidRootPart")
+                        local head = v.Character:FindFirstChild("Head")
+                        
+                        if hrp then
+                            hrp.Size = Vector3.new(2, 2, 1)
+                            hrp.Transparency = 0
+                            hrp.BrickColor = BrickColor.new("Medium stone grey")
+                            hrp.Material = Enum.Material.Plastic
+                            hrp.CanCollide = true
+                        end
+                        
+                        if head then
+                            head.Size = Vector3.new(1, 1, 1)
+                            head.Transparency = 0
+                            head.BrickColor = BrickColor.new("Bright yellow")
+                            head.Material = Enum.Material.Plastic
+                            head.CanCollide = true
+                        end
+                    end)
+                end
+            end
+        end
+    end
+})
+
+-- Hitbox Size Slider in Main Section
+MainSection:Slider({
+    Title = "Hitbox Size",
+    Desc = "Set hitbox size (1-60)",
+    Step = 1,
+    Value = {
+        Min = 1,
+        Max = 60,
+        Default = 19,
+    },
+    Callback = function(value)
+        hitboxSize = value
+        -- Apply immediately if hitbox is enabled
+        if hitboxEnabled then
+            for i, v in pairs(game:GetService("Players"):GetPlayers()) do
+                if v.Name ~= game.Players.LocalPlayer.Name and v.Character then
+                    pcall(function()
+                        local character = v.Character
+                        local humanoid = character:FindFirstChildOfClass("Humanoid")
+                        
+                        if humanoid and humanoid.Health > 0 then
+                            local hrp = character:FindFirstChild("HumanoidRootPart")
+                            local head = character:FindFirstChild("Head")
+                            
+                            if hrp then
+                                hrp.Size = Vector3.new(hitboxSize, hitboxSize, hitboxSize)
+                            end
+                            
+                            if head then
+                                head.Size = Vector3.new(hitboxSize, hitboxSize, hitboxSize)
+                            end
+                        end
+                    end)
+                end
+            end
+        end
+    end
+})
+
+-- New section in ScriptsTab for 99 in the forest
+local Script99Section = ScriptsTab:Section({
+    Title = "script 99 in the forset",
+    Icon = "rbxassetid://125094830280177"  --   99 Nights
+})
+
+-- 99 Nights Script Vape Button in Script99Section
+Script99Section:Button({
+    Title = "99 Nights Script Vape",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/VapeVoidware/VW-Add/main/nightsintheforest.lua", true))()
+        print("99 Nights Script Vape loaded successfully!")
+    end
+})
+
+-- gamemode button in Script99Section
+Script99Section:Button({
+    Title = "gamemode 99 in forset",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/ProBaconHub/DATABASE/refs/heads/main/99%20Nights%20in%20the%20Forest/Infinite%20Health.lua"))()
+        
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Infinite Health",
+                Content = "Infinite Health script loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("Infinite Health script loaded successfully!")
+        end
+    end
+})
+
+-- FE Trolling GUI Button in Script FESection
+ScriptFESection:Button({
+    Title = "FE Trolling GUI",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/yofriendfromschool1/Sky-Hub/main/FE%20Trolling%20GUI.luau"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "FE Trolling GUI",
+                Content = "FE Trolling GUI loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("FE Trolling GUI loaded successfully!")
+        end
+    end
+})
+
+-- Chat Spy 2025 Button in Script FESection
+ScriptFESection:Button({
+    Title = "Chat Spy",
+    Callback = function()
+        loadstring(game:HttpGet('https://raw.githubusercontent.com/Dan41/Roblox-Scripts/refs/heads/main/CHAT%20SPY%20-%202025/ChatSpy2025.lua', true))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Chat Spy 2025",
+                Content = "Chat Spy 2025 loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("Chat Spy 2025 loaded successfully!")
+        end
+    end
+})
+
+-- Server Hop Button in Script FESection
+ScriptFESection:Button({
+    Title = "Server Hop FE",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/lumpiasallad/Roblox_ServerHop/refs/heads/main/ServerHopScript.lua"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Server Hop",
+                Content = "Server Hop loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("Server Hop loaded successfully!")
+        end
+    end
+})
+
+-- Gec Loader Button in Script99Section
+Script99Section:Button({
+    Title = "Gec hub",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/GEC0/gec/refs/heads/main/Gec.Loader", true))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Gec Loader",
+                Content = "Gec Loader loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("Gec Loader loaded successfully!")
+        end
+    end
+})
+
+-- Moondiety Button in Script99Section
+Script99Section:Button({
+    Title = "Moondiety (KEY)",
+    Callback = function()
+        loadstring(game:HttpGet('https://raw.githubusercontent.com/m00ndiety/Moondiety/refs/heads/main/Loader'))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Moondiety",
+                Content = "Moondiety loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("Moondiety loaded successfully!")
+        end
+    end
+})
+
+-- Fly Anti Chat Button in Script FESection
+ScriptFESection:Button({
+    Title = "Fly Anti Chat",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/JNHHGaming/Fly/refs/heads/main/Fly",true))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Fly Anti Chat",
+                Content = "Fly Anti Chat loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("Fly Anti Chat loaded successfully!")
+        end
+    end
+})
+
+-- CMD Admin Button in Script FESection
+ScriptFESection:Button({
+    Title = "CMD Admin",
+    Callback = function()
+        loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-CMD-33516"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "CMD Admin",
+                Content = "CMD Admin loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("CMD Admin loaded successfully!")
+        end
+    end
+})
+
+-- Dex Button in Script FESection
+ScriptFESection:Button({
+    Title = "Dex",
+    Callback = function()
+        loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Mobile-Dex-33363"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Dex",
+                Content = "Dex loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("Dex loaded successfully!")
+        end
+    end
+})
+
+-- Invisible FE Button in Script FESection
+ScriptFESection:Button({
+    Title = "Invisible FE",
+    Callback = function()
+        loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Fe-Invisible-56490"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Invisible FE",
+                Content = "Invisible FE script loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("Invisible FE script loaded successfully!")
+        end
+    end
+})
+
+-- Super Ring Button in Script FESection
+ScriptFESection:Button({
+    Title = "Super Ring",
+    Callback = function()
+        loadstring(game:HttpGet("https://rawscripts.net/raw/Natural-Disaster-Survival-Super-ring-V4-24296"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Disaster Super Ring",
+                Content = "Super Ring loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("Super Ring loaded successfully!")
+        end
+    end
+})
+
+-- MozCraft Button in Script FESection
+ScriptFESection:Button({
+    Title = "MozCraft",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/ZynixMoz/SkyeMoz/refs/heads/main/MozCraft/Main"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "MozCraft",
+                Content = "MozCraft loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("MozCraft loaded successfully!")
+        end
+    end
+})
+
+-- TPWalk Toggle in Main Section
+local tpWalkEnabled = false
+local tpWalkConnection
+local tpWalkDistance = 1
+
+MainSection:Toggle({
+    Title = "TPWalk On/Off",
+    Desc = "Teleport walk for mobile users",
+    Default = false,
+    Callback = function(state)
+        tpWalkEnabled = state
+        
+        local function teleportWalk()
+            local player = game.Players.LocalPlayer
+            local character = player.Character
+            if character then
+                local humanoid = character:FindFirstChildOfClass("Humanoid")
+                local rootPart = character:FindFirstChild("HumanoidRootPart")
+                
+                if humanoid and rootPart then
+                    -- Get movement direction from humanoid
+                    local moveDirection = humanoid.MoveDirection
+                    
+                    if moveDirection.Magnitude > 0 then
+                        -- Teleport to movement direction with distance
+                        local newPosition = rootPart.Position + (moveDirection * tpWalkDistance)
+                        
+                        -- Create new CFrame with rotation
+                        local newCFrame = CFrame.new(newPosition) * CFrame.Angles(
+                            rootPart.CFrame:ToEulerAnglesXYZ()
+                        )
+                        
+                        rootPart.CFrame = newCFrame
+                    end
+                end
+            end
+        end
+        
+        if tpWalkEnabled then
+            -- Enable TPWalk Loop
+            tpWalkConnection = game:GetService("RunService").Heartbeat:Connect(function()
+                if tpWalkEnabled then
+                    teleportWalk()
+                end
+            end)
+            
+            -- Connect to character added for respawn
+            game.Players.LocalPlayer.CharacterAdded:Connect(function(character)
+                task.wait(1) -- Wait for character to load
+                if tpWalkEnabled then
+                    teleportWalk()
+                end
+            end)
+            
+        else
+            -- Disable TPWalk
+            if tpWalkConnection then
+                tpWalkConnection:Disconnect()
+                tpWalkConnection = nil
+            end
+        end
+    end
+})
+
+-- TPWalk Distance Slider in Main Section
+MainSection:Slider({
+    Title = "TPWalk Distance",
+    Desc = "Set teleport distance (1-100)",
+    Step = 1,
+    Value = {
+        Min = 1,
+        Max = 100,
+        Default = 1,
+    },
+    Callback = function(value)
+        tpWalkDistance = value
+    end
+})
+
+-- Tiger X V3.5 Button in Script FESection
+ScriptFESection:Button({
+    Title = "Tiger X V3.5",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/balintTheDevX/Tiger-X-V3/main/Tiger%20X%20V3.5%20Fixed"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Tiger X V3.5",
+                Content = "Tiger X V3.5 loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("Tiger X V3.5 loaded successfully!")
+        end
+    end
+})
+
+-- Anti AFK GUI Toggle ()
+local antiAFKGUIEnabled = false
+local antiAFKGUIScreen
+local antiAFKConnection
+
+SecondSection:Toggle({
+    Title = "Anti AFK GUI",
+    Desc = "Show/hide Anti AFK GUI",
+    Default = false,
+    Callback = function(state)
+        antiAFKGUIEnabled = state
+        
+        if antiAFKGUIEnabled then
+            -- Create Anti AFK GUI
+            antiAFKGUIScreen = Instance.new("ScreenGui")
+            antiAFKGUIScreen.Name = "AntiAFKGUI"
+            antiAFKGUIScreen.Parent = game.CoreGui
+            antiAFKGUIScreen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+            
+            -- Main Window
+            local mainWindow = Instance.new("TextLabel")
+            mainWindow.Name = "MainWindow"
+            mainWindow.Parent = antiAFKGUIScreen
+            mainWindow.Active = true
+            mainWindow.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+            mainWindow.Draggable = true
+            mainWindow.Position = UDim2.new(0.7, 0, 0.1, 0)  --  
+            mainWindow.Size = UDim2.new(0, 300, 0, 160)  --  
+            mainWindow.Font = Enum.Font.SourceSansSemibold
+            mainWindow.Text = "Anti AFK Script"
+            mainWindow.TextColor3 = Color3.fromRGB(0, 255, 255)
+            mainWindow.TextSize = 18
+            mainWindow.BorderSizePixel = 1
+            mainWindow.BorderColor3 = Color3.fromRGB(0, 150, 150)
+            
+            -- Status Text
+            local statusText = Instance.new("TextLabel")
+            statusText.Name = "StatusText"
+            statusText.Parent = mainWindow
+            statusText.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+            statusText.Position = UDim2.new(0.05, 0, 0.3, 0)
+            statusText.Size = UDim2.new(0.9, 0, 0.3, 0)
+            statusText.Font = Enum.Font.ArialBold
+            statusText.Text = "Status: Active"
+            statusText.TextColor3 = Color3.fromRGB(0, 255, 255)
+            statusText.TextSize = 16
+            statusText.BorderSizePixel = 0
+            
+            -- Info Text
+            local infoText = Instance.new("TextLabel")
+            infoText.Name = "InfoText"
+            infoText.Parent = mainWindow
+            infoText.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+            infoText.Position = UDim2.new(0.05, 0, 0.65, 0)
+            infoText.Size = UDim2.new(0.9, 0, 0.2, 0)
+            infoText.Font = Enum.Font.Arial
+            infoText.Text = "Preventing AFK detection"
+            infoText.TextColor3 = Color3.fromRGB(200, 200, 200)
+            infoText.TextSize = 14
+            infoText.BorderSizePixel = 0
+            
+            -- Anti AFK Script with proper connection handling
+            antiAFKConnection = game:GetService('Players').LocalPlayer.Idled:Connect(function()
+                local virtualUser = game:GetService('VirtualUser')
+                virtualUser:CaptureController()
+                virtualUser:ClickButton2(Vector2.new())
+                
+                -- Update status temporarily
+                statusText.Text = "AFK Prevention Active"
+                task.wait(2)
+                statusText.Text = "Status: Active"
+            end)
+            
+        else
+            -- Clean up properly
+            if antiAFKConnection then
+                antiAFKConnection:Disconnect()
+                antiAFKConnection = nil
+            end
+            
+            if antiAFKGUIScreen then
+                antiAFKGUIScreen:Destroy()
+                antiAFKGUIScreen = nil
+            end
+        end
+    end
+})
+
+-- Main2 Tab
+local Main2Tab = Window:Tab({
+    Title = "Main2",
+    Icon = "star"
+})
+
+-- Slow TPWalk Section in Main2 Tab
+local SlowTPWalkSection = Main2Tab:Section({
+    Title = "main2",
+    Icon = "star"  --   
+})
+
+-- Slow TPWalk Toggle in SlowTPWalkSection
+local slowTPWalkEnabled = false
+local slowTPWalkConnection
+local slowTPWalkDistance = 0.3  --   
+
+SlowTPWalkSection:Toggle({
+    Title = "Slow TPWalk On/Off",
+    Desc = "Very slow teleport walk (Speed: 0.3) with auto-respawn support",
+    Default = false,
+    Callback = function(state)
+        slowTPWalkEnabled = state
+        
+        local function slowTeleportWalk()
+            local player = game.Players.LocalPlayer
+            local character = player.Character
+            if character then
+                local humanoid = character:FindFirstChildOfClass("Humanoid")
+                local rootPart = character:FindFirstChild("HumanoidRootPart")
+                
+                if humanoid and rootPart and humanoid.Health > 0 then
+                    -- Get movement direction from humanoid
+                    local moveDirection = humanoid.MoveDirection
+                    
+                    if moveDirection.Magnitude > 0 then
+                        -- Teleport to movement direction with very slow distance
+                        local newPosition = rootPart.Position + (moveDirection * slowTPWalkDistance)
+                        
+                        -- Create new CFrame with rotation
+                        local newCFrame = CFrame.new(newPosition) * CFrame.Angles(
+                            rootPart.CFrame:ToEulerAnglesXYZ()
+                        )
+                        
+                        rootPart.CFrame = newCFrame
+                    end
+                end
+            end
+        end
+        
+        if slowTPWalkEnabled then
+            -- Enable Slow TPWalk Loop
+            slowTPWalkConnection = game:GetService("RunService").Heartbeat:Connect(function()
+                if slowTPWalkEnabled then
+                    slowTeleportWalk()
+                end
+            end)
+            
+            -- Connect to character added for respawn (LOOP SUPPORT)
+            game.Players.LocalPlayer.CharacterAdded:Connect(function(character)
+                task.wait(1) -- Wait for character to load
+                if slowTPWalkEnabled then
+                    -- Show notification
+                    if Window and Window.Notify then
+                        Window:Notify({
+                            Title = "Slow TPWalk",
+                            Content = "Slow TPWalk reactivated for new character!",
+                            Duration = 3,
+                        })
+                    end
+                end
+            end)
+            
+            -- Show notification
+            if Window and Window.Notify then
+                Window:Notify({
+                    Title = "Slow TPWalk",
+                    Content = "Slow TPWalk activated! Very slow speed: " .. slowTPWalkDistance,
+                    Duration = 3,
+                })
+            end
+            
+        else
+            -- Disable Slow TPWalk
+            if slowTPWalkConnection then
+                slowTPWalkConnection:Disconnect()
+                slowTPWalkConnection = nil
+            end
+            
+            -- Show notification
+            if Window and Window.Notify then
+                Window:Notify({
+                    Title = "Slow TPWalk",
+                    Content = "Slow TPWalk disabled!",
+                    Duration = 3,
+                })
+            end
+        end
+    end
+})
+
+-- Flashlight Tool Toggle (Tools Section)
+local flashlightEnabled = false
+local flashlightConnection
+
+ToolsSection:Toggle({
+    Title = "Flashlight Tool",
+    Desc = "Auto-equip flashlight tool with respawn support",
+    Default = false,
+    Callback = function(state)
+        flashlightEnabled = state
+        
+        local function equipFlashlight()
+            local player = game.Players.LocalPlayer
+            local backpack = player:FindFirstChild("Backpack")
+            local character = player.Character
+            
+            if not backpack or not character then return end
+            
+            -- Remove any existing flashlight tools first
+            for _, tool in pairs(backpack:GetChildren()) do
+                if tool.Name == "FlashlightTool" then
+                    tool:Destroy()
+                end
+            end
+            
+            for _, tool in pairs(character:GetChildren()) do
+                if tool:IsA("Tool") and tool.Name == "FlashlightTool" then
+                    tool:Destroy()
+                end
+            end
+            
+            -- Try to load the tool from asset ID
+            local success, asset = pcall(function()
+                return game:GetObjects("rbxassetid://11242492137")[1]
+            end)
+            
+            if success and asset then
+                -- Rename and configure the tool
+                asset.Name = "FlashlightTool"
+                asset.RequiresHandle = false
+                asset.CanBeDropped = false
+                asset.ToolTip = "Flashlight Tool"
+                
+                -- Parent tool to backpack
+                asset.Parent = backpack
+                
+                -- Auto-equip tool
+                task.wait(0.5)
+                local humanoid = character:FindFirstChildOfClass("Humanoid")
+                if humanoid then
+                    humanoid:EquipTool(asset)
+                end
+                
+                return true
+            else
+                return false
+            end
+        end
+        
+        local function removeFlashlight()
+            local player = game.Players.LocalPlayer
+            
+            -- Remove tools from backpack
+            local backpack = player:FindFirstChild("Backpack")
+            if backpack then
+                for _, tool in pairs(backpack:GetChildren()) do
+                    if tool.Name == "FlashlightTool" then
+                        tool:Destroy()
+                    end
+                end
+            end
+            
+            -- Remove tools from character
+            local character = player.Character
+            if character then
+                for _, tool in pairs(character:GetChildren()) do
+                    if tool:IsA("Tool") and tool.Name == "FlashlightTool" then
+                        tool:Destroy()
+                    end
+                end
+            end
+        end
+        
+        if flashlightEnabled then
+            -- Show notification
+            if Window and Window.Notify then
+                Window:Notify({
+                    Title = "Flashlight Tool",
+                    Content = "Flashlight tool enabled! Auto-equip on respawn.",
+                    Duration = 3,
+                })
+            end
+            
+            -- Equip flashlight for current character
+            local success = equipFlashlight()
+            if not success then
+                if Window and Window.Notify then
+                    Window:Notify({
+                        Title = "Flashlight Tool Error",
+                        Content = "Failed to load flashlight tool!",
+                        Duration = 5,
+                    })
+                end
+            end
+            
+            -- Connect to character added for respawn (LOOP SUPPORT)
+            flashlightConnection = game.Players.LocalPlayer.CharacterAdded:Connect(function(character)
+                if flashlightEnabled then
+                    task.wait(2) -- Wait for character to fully load
+                    
+                    local success = equipFlashlight()
+                    if success then
+                        if Window and Window.Notify then
+                            Window:Notify({
+                                Title = "Flashlight Tool",
+                                Content = "Flashlight tool auto-equipped for new character!",
+                                Duration = 3,
+                            })
+                        end
+                    end
+                end
+            end)
+            
+        else
+            -- Disable flashlight tool
+            removeFlashlight()
+            
+            -- Disconnect connection
+            if flashlightConnection then
+                flashlightConnection:Disconnect()
+                flashlightConnection = nil
+            end
+            
+            -- Show notification
+            if Window and Window.Notify then
+                Window:Notify({
+                    Title = "Flashlight Tool",
+                    Content = "Flashlight tool disabled and removed!",
+                    Duration = 3,
+                })
+            end
+        end
+    end
+})
+
+-- Super Ring (Mobile No Lag) Button in Script FESection
+ScriptFESection:Button({
+    Title = "Super Ring (Mobile No Lag)",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/chesslovers69/Super-ring-parts-v6/refs/heads/main/Bylukaslol"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Super Ring (Mobile No Lag)",
+                Content = "Super Ring script loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("Super Ring (Mobile No Lag) script loaded successfully!")
+        end
+    end
+})
+
+-- traTranslator Button in SlowTPWalkSection ( Slow TPWalk)
+SlowTPWalkSection:Button({
+    Title = "traTranslator",
+    Callback = function()
+        loadstring(game:HttpGet("https://pastebin.com/raw/dHAK13sf"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "traTranslator",
+                Content = "traTranslator loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("traTranslator loaded successfully!")
+        end
+    end
+})
+
+-- Bacon Lock Button in SlowTPWalkSection
+SlowTPWalkSection:Button({
+    Title = "Bacon Lock",
+    Desc = "Press 'C' to lock on PC",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/asjdifeklsxdf/Roblox/refs/heads/main/Bacon%20Lock"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Bacon Lock",
+                Content = "Bacon Lock loaded successfully! Press 'C' to lock on PC",
+                Duration = 5,
+            })
+        else
+            print("Bacon Lock loaded successfully! Press 'C' to lock on PC")
+        end
+    end
+})
+
+local StrongBattleSection = ScriptsTab:Section({
+    Title = "The Strong Battlegrounds",
+    Icon = "rbxassetid://129601212112984"  --  
+})
+
+-- VexonHub Button in StrongBattleSection
+StrongBattleSection:Button({
+    Title = "VexonHub (KEY)",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/DiosDi/VexonHub/refs/heads/main/VexonHub"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "VexonHub",
+                Content = "VexonHub loaded successfully for The Strong Battlegrounds!",
+                Duration = 5,
+            })
+        else
+            print("VexonHub loaded successfully for The Strong Battlegrounds!")
+        end
+    end
+})
+
+-- FFJ1 Loader Button in StrongBattleSection
+StrongBattleSection:Button({
+    Title = "FFJ1 (KEY)",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/FFJ1/Roblox-Exploits/main/scripts/Loader.lua"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "FFJ1 Loader",
+                Content = "FFJ1 Loader loaded successfully for The Strong Battlegrounds!",
+                Duration = 5,
+            })
+        else
+            print("FFJ1 Loader loaded successfully for The Strong Battlegrounds!")
+        end
+    end
+})
+
+
+--       - 100 FPS
+local function ShowPayamAnimation()
+    --    
+    local existingGui = game.CoreGui:FindFirstChild("PayamElegantAnimation")
+    if existingGui then
+        existingGui:Destroy()
+    end
+
+    local animationGui = Instance.new("ScreenGui")
+    animationGui.Name = "PayamElegantAnimation"
+    animationGui.Parent = game.CoreGui
+    animationGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    animationGui.ResetOnSpawn = false
+
+    --  
+    local mainImage = Instance.new("ImageLabel")
+    mainImage.Size = UDim2.new(0, 0, 0, 0)
+    mainImage.Position = UDim2.new(0.5, 0, 0.5, 0)
+    mainImage.AnchorPoint = Vector2.new(0.5, 0.5)
+    mainImage.Image = "rbxassetid://95097089429093"
+    mainImage.BackgroundTransparency = 1
+    mainImage.ImageColor3 = Color3.fromRGB(255, 255, 255)
+    mainImage.ZIndex = 10
+    mainImage.Parent = animationGui
+
+    --  
+    local smoothGlow = Instance.new("ImageLabel")
+    smoothGlow.Size = UDim2.new(0, 0, 0, 0)
+    smoothGlow.Position = UDim2.new(0.5, 0, 0.5, 0)
+    smoothGlow.AnchorPoint = Vector2.new(0.5, 0.5)
+    smoothGlow.Image = "rbxassetid://8992230675"
+    smoothGlow.ImageColor3 = Color3.fromHex("#4ECDC4")
+    smoothGlow.ImageTransparency = 0.85
+    smoothGlow.BackgroundTransparency = 1
+    smoothGlow.ZIndex = 9
+    smoothGlow.Parent = mainImage
+
+    --   100 FPS
+    local runService = game:GetService("RunService")
+    local startTime = tick()
+    local animationDuration = 5 -- 5 
+    local frameTime = 0.01 -- 100 FPS
+
+    --   (0.6 )
+    local openDuration = 0.6
+    local openStart = startTime
+    
+    --   (3.8 )
+    local mainDuration = 3.8
+    local mainStart = openStart + openDuration
+    
+    --   (0.6 )
+    local closeDuration = 0.6
+    local closeStart = mainStart + mainDuration
+
+    -- Connection   100 FPS
+    local connection
+    connection = runService.Heartbeat:Connect(function()
+        local currentTime = tick()
+        local elapsed = currentTime - startTime
+        
+        if elapsed > animationDuration then
+            connection:Disconnect()
+            animationGui:Destroy()
+            return
+        end
+
+        --  
+        if currentTime < openStart + openDuration then
+            local progress = (currentTime - openStart) / openDuration
+            local size = 140 * math.sin(progress * math.pi / 2) -- Ease Out
+            local rotation = 360 * progress
+            
+            mainImage.Size = UDim2.new(0, size, 0, size)
+            smoothGlow.Size = UDim2.new(0, size * 1.6, 0, size * 1.6)
+            mainImage.Rotation = rotation
+            
+        --  
+        elseif currentTime < mainStart + mainDuration then
+            local progress = (currentTime - mainStart) / mainDuration
+            local baseSize = 140
+            
+            --  
+            local floatX = math.sin(progress * 8) * 15
+            local floatY = math.cos(progress * 6) * 10
+            local rotation = math.sin(progress * 4) * 8
+            
+            -- 
+            local breathScale = 1 + (math.sin(progress * 12) * 0.05)
+            local size = baseSize * breathScale
+            
+            --  
+            local glowIntensity = 0.7 + (math.sin(progress * 10) * 0.15)
+            
+            mainImage.Position = UDim2.new(0.5, floatX, 0.5, floatY)
+            mainImage.Size = UDim2.new(0, size, 0, size)
+            smoothGlow.Size = UDim2.new(0, size * 1.6, 0, size * 1.6)
+            mainImage.Rotation = rotation
+            smoothGlow.ImageTransparency = 1 - glowIntensity
+            
+        --  
+        elseif currentTime < closeStart + closeDuration then
+            local progress = (currentTime - closeStart) / closeDuration
+            local transparency = progress
+            local scale = 1 - (progress * 0.3)
+            local size = 140 * scale
+            
+            mainImage.ImageTransparency = transparency
+            smoothGlow.ImageTransparency = 0.85 + (progress * 0.15)
+            mainImage.Size = UDim2.new(0, size, 0, size)
+            smoothGlow.Size = UDim2.new(0, size * 1.6, 0, size * 1.6)
+            mainImage.Rotation = mainImage.Rotation + 2 --  
+        end
+    end)
+
+    --  
+    task.wait(0.3)
+    if SoundSystem then
+        SoundSystem.PlayOpen()
+    end
+end
+
+--  
+local function TestAnimation()
+    print(" Testing Animation (100 FPS)...")
+    ShowPayamAnimation()
+end
+
+--     UI
+local MainTab = Window:Tab({
+    Title = "Fun",
+    Icon = "rbxassetid://14006284188"
+})
+
+local TestSection = MainTab:Section({
+    Title = "Animation Test"
+})
+
+TestSection:Button({
+    Title = "Test Animation (100 FPS)",
+    Desc = "Show the special Payam animation",
+    Callback = function()
+        TestAnimation()
+    end
+})
+
+--   (    )
+task.wait(2)
+WindUI:Notify({
+    Title = "Warning",
+    Content = "This hack was created by Payam",
+    Duration = 5,
+    Icon = "rbxassetid://95097089429093"
+})
+
+--     
+print(" To see animation: TestAnimation() in console or click the button")
+
+--      UI 
+local function SetupUIAnimation()
+    --   show/hide UI
+    local originalToggleFunction = Window.Toggle
+    
+    --   Toggle
+    function Window:Toggle()
+        --   
+        originalToggleFunction(self)
+        
+        --  UI   ()   
+        if self.Enabled then
+            task.wait(0.5) --  
+            ShowPayamAnimation()
+        end
+    end
+end
+
+--     UI
+SetupUIAnimation()
+
+-- Blade Ball Section in ScriptsTab
+local BladeBallSection = ScriptsTab:Section({
+    Title = "Blade Ball Script",
+    Icon = "rbxassetid://15049905325" -- Blade Ball icon
+})
+
+-- Argon Hub Button in BladeBallSection
+BladeBallSection:Button({
+    Title = "Argon Hub",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/AgentX771/ArgonHubX/main/Loader.lua"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Argon Hub",
+                Content = "Argon Hub loaded successfully for Blade Ball!",
+                Duration = 5,
+            })
+        else
+            print("Argon Hub loaded successfully for Blade Ball!")
+        end
+    end
+})
+
+-- ESP Section in Main2 Tab
+local ESPSection = Main2Tab:Section({
+    Title = "ESP",
+    Icon = "eye"  --    ESP
+})
+
+-- ESP GUI Button
+ESPSection:Button({
+    Title = "ESP GUI",
+    Desc = "Toggle ESP settings interface",
+    Callback = function()
+        
+        if getgenv().espFrame and getgenv().espFrame.Visible then
+            getgenv().espFrame.Visible = false
+            if Window and Window.Notify then
+                Window:Notify({
+                    Title = "ESP GUI",
+                    Content = "ESP GUI hidden!",
+                    Duration = 3,
+                })
+            end
+            return
+        end
+
+        if not game:IsLoaded() then game.Loaded:Wait() end
+
+        local Players = game:GetService("Players")
+        local Player = Players.LocalPlayer
+        local Camera = workspace.CurrentCamera
+        local RunService = game:GetService("RunService")
+        local UserInputService = game:GetService("UserInputService")
+
+        local settings = {
+            Enabled = true,
+            ShowNames = true,
+            ShowOutline = true,
+            ShowFill = false,
+            ShowLines = false,
+            TeamColor = false,
+            Font = 2
+        }
+
+        local ESPCache = {}
+
+        local screenGui = Instance.new("ScreenGui")
+        screenGui.Parent = game.CoreGui
+        screenGui.Name = "ESPConfig"
+        screenGui.ResetOnSpawn = false
+
+        local espFrame = Instance.new("Frame")
+        espFrame.Size = UDim2.new(0, 200, 0, 250)
+        espFrame.Position = UDim2.new(0.8, 0, 0.5, -110)
+        espFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        espFrame.BorderSizePixel = 0
+        espFrame.Active = true
+        espFrame.Draggable = true
+        espFrame.Parent = screenGui
+        getgenv().espFrame = espFrame
+
+        local dragHandle = Instance.new("TextLabel")
+        dragHandle.Size = UDim2.new(1, 0, 0, 20)
+        dragHandle.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+        dragHandle.Text = "ESP Settings (Drag)"
+        dragHandle.TextColor3 = Color3.new(1, 1, 1)
+        dragHandle.Font = Enum.Font.Gotham
+        dragHandle.TextSize = 12
+        dragHandle.Parent = espFrame
+
+        local instructions = Instance.new("TextLabel")
+        instructions.Size = UDim2.new(1, -10, 0, 30)
+        instructions.Position = UDim2.new(0, 5, 1, -35)
+        instructions.BackgroundTransparency = 1
+        instructions.Text = "Press K to toggle\nDrag top bar to move"
+        instructions.TextColor3 = Color3.new(0.8, 0.8, 0.8)
+        instructions.Font = Enum.Font.Gotham
+        instructions.TextSize = 12
+        instructions.TextWrapped = true
+        instructions.Parent = espFrame
+
+        local function CreateToggle(text, ypos, flag)
+            local toggleFrame = Instance.new("Frame")
+            toggleFrame.Size = UDim2.new(1, 0, 0, 30)
+            toggleFrame.Position = UDim2.new(0, 0, 0, ypos)
+            toggleFrame.BackgroundTransparency = 1
+            toggleFrame.Parent = espFrame
+
+            local toggleButton = Instance.new("TextButton")
+            toggleButton.Size = UDim2.new(0, 120, 0, 25)
+            toggleButton.Position = UDim2.new(0, 10, 0, 2)
+            toggleButton.Text = text
+            toggleButton.TextColor3 = Color3.new(1, 1, 1)
+            toggleButton.Font = Enum.Font.Gotham
+            toggleButton.TextSize = 14
+            toggleButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+            toggleButton.BorderSizePixel = 0
+            toggleButton.Parent = toggleFrame
+
+            local stateIndicator = Instance.new("Frame")
+            stateIndicator.Size = UDim2.new(0, 20, 0, 20)
+            stateIndicator.Position = UDim2.new(1, -30, 0, 5)
+            stateIndicator.BackgroundColor3 = settings[flag] and Color3.new(0,1,0) or Color3.new(0.2,0.2,0.2)
+            stateIndicator.BorderSizePixel = 0
+            stateIndicator.Parent = toggleFrame
+
+            toggleButton.MouseButton1Click:Connect(function()
+                settings[flag] = not settings[flag]
+                stateIndicator.BackgroundColor3 = settings[flag] and Color3.new(0, 1, 0) or Color3.new(0.2, 0.2, 0.2)
+                UpdateAllESP()
+            end)
+        end
+
+        CreateToggle("Enable ESP", 25, "Enabled")
+        CreateToggle("Show Names", 55, "ShowNames")
+        CreateToggle("Show Outline", 85, "ShowOutline")
+        CreateToggle("Show Fill", 115, "ShowFill")
+        CreateToggle("Show Lines", 145, "ShowLines")
+        CreateToggle("Team Colors", 175, "TeamColor")
+
+        local function CreateESP(player)
+            if ESPCache[player] then return end
+            
+            local esp = {
+                Highlight = Instance.new("Highlight"),
+                NameLabel = Drawing.new("Text"),
+                Line = Drawing.new("Line"),
+                Connection = nil
+            }
+            
+            esp.Highlight.FillTransparency = 1
+            esp.Highlight.OutlineTransparency = 1
+            esp.Highlight.Parent = player.Character or player.CharacterAdded:Wait()
+            
+            esp.NameLabel.Visible = false
+            esp.NameLabel.Center = true
+            esp.NameLabel.Outline = true
+            esp.NameLabel.Font = settings.Font
+            
+            esp.Line.Visible = false
+            esp.Line.Thickness = 1
+            
+            ESPCache[player] = esp
+            
+            esp.Connection = RunService.RenderStepped:Connect(function()
+                if not player.Character then return end
+                local humanoid = player.Character:FindFirstChild("Humanoid")
+                local rootPart = player.Character:FindFirstChild("HumanoidRootPart")
+                
+                if humanoid and rootPart then
+                    local headPos, headOnScreen = Camera:WorldToScreenPoint(player.Character.Head.Position)
+                    local rootPos, rootOnScreen = Camera:WorldToViewportPoint(rootPart.Position)
+                    
+                    esp.Highlight.Enabled = settings.Enabled
+                    esp.Highlight.FillTransparency = settings.ShowFill and 0.5 or 1
+                    esp.Highlight.OutlineTransparency = settings.ShowOutline and 0 or 1
+                    
+                    local color = settings.TeamColor and player.TeamColor.Color or Color3.fromHSV(
+                        math.clamp((rootPart.Position - Camera.CFrame.Position).Magnitude / 500, 0, 1),
+                        0.75,
+                        1
+                    )
+                    esp.Highlight.FillColor = color
+                    esp.Highlight.OutlineColor = color
+                    
+                    esp.NameLabel.Visible = settings.Enabled and settings.ShowNames and headOnScreen
+                    if esp.NameLabel.Visible then
+                        esp.NameLabel.Position = Vector2.new(headPos.X, headPos.Y + 30)
+                        esp.NameLabel.Text = player.Name
+                        esp.NameLabel.Color = color
+                        esp.NameLabel.Size = 18
+                    end
+                    
+                    local lineVisible = settings.Enabled and settings.ShowLines and rootPos.Z > 0
+                    esp.Line.Visible = lineVisible
+                    if lineVisible then
+                        esp.Line.From = Vector2.new(Camera.ViewportSize.X/2, Camera.ViewportSize.Y)
+                        esp.Line.To = Vector2.new(rootPos.X, rootPos.Y)
+                        esp.Line.Color = color
+                    else
+                        esp.Line.Visible = false
+                    end
+                end
+            end)
+        end
+
+        function UpdateAllESP()
+            for player, esp in pairs(ESPCache) do
+                esp.Highlight.Enabled = settings.Enabled
+                esp.NameLabel.Visible = settings.Enabled and settings.ShowNames
+                esp.Line.Visible = settings.Enabled and settings.ShowLines
+            end
+        end
+
+        Players.PlayerAdded:Connect(function(player)
+            player.CharacterAdded:Connect(function()
+                CreateESP(player)
+            end)
+            if player.Character then
+                CreateESP(player)
+            end
+        end)
+
+        Players.PlayerRemoving:Connect(function(player)
+            if ESPCache[player] then
+                ESPCache[player].Connection:Disconnect()
+                ESPCache[player].Highlight:Destroy()
+                ESPCache[player].NameLabel:Remove()
+                ESPCache[player].Line:Remove()
+                ESPCache[player] = nil
+            end
+        end)
+
+        for _, player in ipairs(Players:GetPlayers()) do
+            if player ~= Player then
+                CreateESP(player)
+            end
+        end
+
+        UserInputService.InputBegan:Connect(function(input)
+            if input.KeyCode == Enum.KeyCode.K then
+                espFrame.Visible = not espFrame.Visible
+            end
+        end)
+
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "ESP GUI",
+                Content = "ESP GUI activated! Press K to toggle settings.",
+                Duration = 5,
+            })
+        end
+    end
+})
+
+-- ESP Age Account Toggle
+ESPSection:Toggle({
+    Title = "ESP Age Account On/Off",
+    Desc = "Show player account age above their head",
+    Default = false,
+    Callback = function(state)
+        _G.ESPAccountAge = state
+        
+        if state then
+            -- Enable ESP Age Account
+            if Window and Window.Notify then
+                Window:Notify({
+                    Title = "ESP Age Account",
+                    Content = "ESP Age Account activated!",
+                    Duration = 3,
+                })
+            end
+            
+            -- Function to create ESP for account age
+            local function CreateAgeESP(player)
+                if not player then return end
+                
+                local success, accountAge = pcall(function()
+                    return player.AccountAge
+                end)
+                
+                if success and accountAge then
+                    -- Create TextLabel for account age display
+                    local espLabel = Instance.new("TextLabel")
+                    espLabel.Name = "AgeESP"
+                    espLabel.Text = "age " .. accountAge .. " day\n@" .. player.Name
+                    espLabel.TextColor3 = Color3.new(1, 1, 1)
+                    espLabel.BackgroundColor3 = Color3.new(0, 0, 0)
+                    espLabel.BackgroundTransparency = 0.5
+                    espLabel.Size = UDim2.new(0, 100, 0, 40)
+                    espLabel.Font = Enum.Font.Gotham
+                    espLabel.TextSize = 12
+                    espLabel.TextWrapped = true
+                    espLabel.Visible = false
+                    
+                    local screenGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("AgeESPGui")
+                    if not screenGui then
+                        screenGui = Instance.new("ScreenGui")
+                        screenGui.Name = "AgeESPGui"
+                        screenGui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+                    end
+                    espLabel.Parent = screenGui
+                    
+                    -- Update label position
+                    local updateConnection
+                    updateConnection = game:GetService("RunService").RenderStepped:Connect(function()
+                        if not _G.ESPAccountAge or not player.Character or not player.Character:FindFirstChild("Head") then
+                            espLabel.Visible = false
+                            return
+                        end
+                        
+                        local head = player.Character.Head
+                        local headPos, onScreen = game:GetService("Workspace").CurrentCamera:WorldToViewportPoint(head.Position)
+                        
+                        if onScreen then
+                            espLabel.Position = UDim2.new(0, headPos.X - 50, 0, headPos.Y - 60)
+                            espLabel.Visible = true
+                        else
+                            espLabel.Visible = false
+                        end
+                    end)
+                    
+                    -- Handle character respawn
+                    player.CharacterAdded:Connect(function()
+                        task.wait(1)
+                        if _G.ESPAccountAge then
+                            CreateAgeESP(player)
+                        end
+                    end)
+                end
+            end
+            
+            -- Create ESP for all players
+            for _, player in pairs(game:GetService("Players"):GetPlayers()) do
+                if player ~= game.Players.LocalPlayer then
+                    CreateAgeESP(player)
+                end
+            end
+            
+            -- Monitor new players
+            game:GetService("Players").PlayerAdded:Connect(function(player)
+                if _G.ESPAccountAge then
+                    CreateAgeESP(player)
+                end
+            end)
+            
+        else
+            -- Disable ESP Age Account
+            if Window and Window.Notify then
+                Window:Notify({
+                    Title = "ESP Age Account",
+                    Content = "ESP Age Account deactivated!",
+                    Duration = 3,
+                })
+            end
+            
+            -- Remove all ESP Labels
+            local screenGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("AgeESPGui")
+            if screenGui then
+                screenGui:Destroy()
+            end
+        end
+    end
+})
+
+-- ESP UserID Toggle
+ESPSection:Toggle({
+    Title = "ESP UserID On/Off",
+    Desc = "Show player UserID above their head",
+    Default = false,
+    Callback = function(state)
+        _G.ESPUserID = state
+        
+        if state then
+            -- Enable ESP UserID
+            if Window and Window.Notify then
+                Window:Notify({
+                    Title = "ESP UserID",
+                    Content = "ESP UserID activated!",
+                    Duration = 3,
+                })
+            end
+            
+            -- Function to create ESP for UserID
+            local function CreateUserIDESP(player)
+                if not player then return end
+                
+                local success, userID = pcall(function()
+                    return player.UserId
+                end)
+                
+                if success and userID then
+                    -- Create TextLabel for UserID display
+                    local espLabel = Instance.new("TextLabel")
+                    espLabel.Name = "UserIDESP"
+                    espLabel.Text = "userid " .. userID .. "\n@" .. player.Name
+                    espLabel.TextColor3 = Color3.new(1, 1, 1)
+                    espLabel.BackgroundColor3 = Color3.new(0, 0, 0)
+                    espLabel.BackgroundTransparency = 0.5
+                    espLabel.Size = UDim2.new(0, 100, 0, 40)
+                    espLabel.Font = Enum.Font.Gotham
+                    espLabel.TextSize = 12
+                    espLabel.TextWrapped = true
+                    espLabel.Visible = false
+                    
+                    local screenGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("UserIDESPGui")
+                    if not screenGui then
+                        screenGui = Instance.new("ScreenGui")
+                        screenGui.Name = "UserIDESPGui"
+                        screenGui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+                    end
+                    espLabel.Parent = screenGui
+                    
+                    -- Update label position
+                    local updateConnection
+                    updateConnection = game:GetService("RunService").RenderStepped:Connect(function()
+                        if not _G.ESPUserID or not player.Character or not player.Character:FindFirstChild("Head") then
+                            espLabel.Visible = false
+                            return
+                        end
+                        
+                        local head = player.Character.Head
+                        local headPos, onScreen = game:GetService("Workspace").CurrentCamera:WorldToViewportPoint(head.Position)
+                        
+                        if onScreen then
+                            espLabel.Position = UDim2.new(0, headPos.X - 50, 0, headPos.Y - 60)
+                            espLabel.Visible = true
+                        else
+                            espLabel.Visible = false
+                        end
+                    end)
+                    
+                    -- Handle character respawn
+                    player.CharacterAdded:Connect(function()
+                        task.wait(1)
+                        if _G.ESPUserID then
+                            CreateUserIDESP(player)
+                        end
+                    end)
+                end
+            end
+            
+            -- Create ESP for all players
+            for _, player in pairs(game:GetService("Players"):GetPlayers()) do
+                if player ~= game.Players.LocalPlayer then
+                    CreateUserIDESP(player)
+                end
+            end
+            
+            -- Monitor new players
+            game:GetService("Players").PlayerAdded:Connect(function(player)
+                if _G.ESPUserID then
+                    CreateUserIDESP(player)
+                end
+            end)
+            
+        else
+            -- Disable ESP UserID
+            if Window and Window.Notify then
+                Window:Notify({
+                    Title = "ESP UserID",
+                    Content = "ESP UserID deactivated!",
+                    Duration = 3,
+                })
+            end
+            
+            -- Remove all ESP Labels
+            local screenGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("UserIDESPGui")
+            if screenGui then
+                screenGui:Destroy()
+            end
+        end
+    end
+})
+
+-- ESP HP Toggle
+ESPSection:Toggle({
+    Title = "ESP HP On/Off",
+    Desc = "Show player health with beautiful HP bar",
+    Default = false,
+    Callback = function(state)
+        _G.ESPHP = state
+        
+        if state then
+            -- Enable ESP HP
+            if Window and Window.Notify then
+                Window:Notify({
+                    Title = "ESP HP",
+                    Content = "ESP HP activated with beautiful design!",
+                    Duration = 3,
+                })
+            end
+            
+            -- Function to create ESP for HP
+            local function CreateHPESP(player)
+                if not player then return end
+                
+                -- Create beautiful UI for HP
+                local espFrame = Instance.new("Frame")
+                espFrame.Name = "HPESP"
+                espFrame.BackgroundColor3 = Color3.new(0.1, 0.1, 0.1)
+                espFrame.BackgroundTransparency = 0.3
+                espFrame.BorderSizePixel = 0
+                espFrame.Size = UDim2.new(0, 120, 0, 60)
+                espFrame.Visible = false
+                
+                -- Create rounded corners
+                local corner = Instance.new("UICorner")
+                corner.CornerRadius = UDim.new(0, 8)
+                corner.Parent = espFrame
+                
+                -- Create green stroke
+                local stroke = Instance.new("UIStroke")
+                stroke.Color = Color3.fromRGB(0, 255, 0)
+                stroke.Thickness = 2
+                stroke.Parent = espFrame
+                
+                -- Player name
+                local nameLabel = Instance.new("TextLabel")
+                nameLabel.Name = "Name"
+                nameLabel.Text = "@" .. player.Name
+                nameLabel.TextColor3 = Color3.new(1, 1, 1)
+                nameLabel.BackgroundTransparency = 1
+                nameLabel.Size = UDim2.new(1, 0, 0, 20)
+                nameLabel.Position = UDim2.new(0, 0, 0, 5)
+                nameLabel.Font = Enum.Font.GothamBold
+                nameLabel.TextSize = 12
+                nameLabel.TextWrapped = true
+                nameLabel.Parent = espFrame
+                
+                -- HP bar background
+                local hpBarBackground = Instance.new("Frame")
+                hpBarBackground.Name = "HPBarBackground"
+                hpBarBackground.BackgroundColor3 = Color3.new(0.3, 0.3, 0.3)
+                hpBarBackground.BorderSizePixel = 0
+                hpBarBackground.Size = UDim2.new(0.8, 0, 0, 15)
+                hpBarBackground.Position = UDim2.new(0.1, 0, 0, 30)
+                hpBarBackground.Parent = espFrame
+                
+                local hpBarCorner = Instance.new("UICorner")
+                hpBarCorner.CornerRadius = UDim.new(0, 5)
+                hpBarCorner.Parent = hpBarBackground
+                
+                -- HP bar (green part)
+                local hpBar = Instance.new("Frame")
+                hpBar.Name = "HPBar"
+                hpBar.BackgroundColor3 = Color3.fromRGB(0, 255, 0) -- Green color
+                hpBar.BorderSizePixel = 0
+                hpBar.Size = UDim2.new(1, 0, 1, 0)
+                hpBar.Parent = hpBarBackground
+                
+                local hpBarInnerCorner = Instance.new("UICorner")
+                hpBarInnerCorner.CornerRadius = UDim.new(0, 5)
+                hpBarInnerCorner.Parent = hpBar
+                
+                -- HP text
+                local hpText = Instance.new("TextLabel")
+                hpText.Name = "HPText"
+                hpText.Text = "HP: 100/100"
+                hpText.TextColor3 = Color3.new(1, 1, 1)
+                hpText.BackgroundTransparency = 1
+                hpText.Size = UDim2.new(1, 0, 0, 15)
+                hpText.Position = UDim2.new(0, 0, 0, 45)
+                hpText.Font = Enum.Font.Gotham
+                hpText.TextSize = 10
+                hpText.Parent = espFrame
+                
+                local screenGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("HPESPGui")
+                if not screenGui then
+                    screenGui = Instance.new("ScreenGui")
+                    screenGui.Name = "HPESPGui"
+                    screenGui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+                end
+                espFrame.Parent = screenGui
+                
+                -- Function to update HP
+                local function updateHP()
+                    if not _G.ESPHP or not player.Character then
+                        espFrame.Visible = false
+                        return
+                    end
+                    
+                    local humanoid = player.Character:FindFirstChild("Humanoid")
+                    if humanoid then
+                        local currentHP = humanoid.Health
+                        local maxHP = humanoid.MaxHealth
+                        local hpPercent = currentHP / maxHP
+                        
+                        -- Update HP bar
+                        hpBar.Size = UDim2.new(hpPercent, 0, 1, 0)
+                        
+                        -- Change color based on HP
+                        if hpPercent > 0.5 then
+                            hpBar.BackgroundColor3 = Color3.fromRGB(0, 255, 0) -- Green
+                        elseif hpPercent > 0.25 then
+                            hpBar.BackgroundColor3 = Color3.fromRGB(255, 255, 0) -- Yellow
+                        else
+                            hpBar.BackgroundColor3 = Color3.fromRGB(255, 0, 0) -- Red
+                        end
+                        
+                        hpText.Text = string.format("HP: %d/%d", math.floor(currentHP), math.floor(maxHP))
+                    end
+                end
+                
+                -- Update UI position
+                local updateConnection
+                updateConnection = game:GetService("RunService").RenderStepped:Connect(function()
+                    if not _G.ESPHP or not player.Character or not player.Character:FindFirstChild("Head") then
+                        espFrame.Visible = false
+                        return
+                    end
+                    
+                    local head = player.Character.Head
+                    local headPos, onScreen = game:GetService("Workspace").CurrentCamera:WorldToViewportPoint(head.Position)
+                    
+                    if onScreen then
+                        espFrame.Position = UDim2.new(0, headPos.X - 60, 0, headPos.Y - 80)
+                        espFrame.Visible = true
+                        updateHP()
+                    else
+                        espFrame.Visible = false
+                    end
+                end)
+                
+                -- Monitor HP changes
+                local character = player.Character
+                if character then
+                    local humanoid = character:FindFirstChild("Humanoid")
+                    if humanoid then
+                        humanoid.HealthChanged:Connect(updateHP)
+                    end
+                end
+                
+                -- Monitor new character
+                player.CharacterAdded:Connect(function(newCharacter)
+                    task.wait(1)
+                    local newHumanoid = newCharacter:WaitForChild("Humanoid")
+                    newHumanoid.HealthChanged:Connect(updateHP)
+                end)
+            end
+            
+            -- Create ESP for all players
+            for _, player in pairs(game:GetService("Players"):GetPlayers()) do
+                if player ~= game.Players.LocalPlayer then
+                    CreateHPESP(player)
+                end
+            end
+            
+            -- Monitor new players
+            game:GetService("Players").PlayerAdded:Connect(function(player)
+                if _G.ESPHP then
+                    CreateHPESP(player)
+                end
+            end)
+            
+        else
+            -- Disable ESP HP
+            if Window and Window.Notify then
+                Window:Notify({
+                    Title = "ESP HP",
+                    Content = "ESP HP deactivated!",
+                    Duration = 3,
+                })
+            end
+            
+            -- Remove all ESP Frames
+            local screenGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("HPESPGui")
+            if screenGui then
+                screenGui:Destroy()
+            end
+        end
+    end
+})
+
+-- Driving Car OP Button in Script FESection
+ScriptFESection:Button({
+    Title = "Driving Car OP",
+    Callback = function()
+        loadstring(game:HttpGet("https://pastebin.com/raw/WFPEDrHy"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Driving Car OP",
+                Content = "Driving Car OP script loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("Driving Car OP script loaded successfully!")
+        end
+    end
+})
+
+-- Wither Button in Script FESection
+ScriptFESection:Button({
+    Title = "Wither",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/Wither"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Wither",
+                Content = "Wither script loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("Wither script loaded successfully!")
+        end
+    end
+})
+
+-- Ink Game Section in ScriptsTab
+local InkGameSection = ScriptsTab:Section({
+    Title = "Ink Game",
+    Icon = "rbxassetid://120545335521065"  --   Ink Game
+})
+
+-- Button 1: Luarmor Script
+InkGameSection:Button({
+    Title = "owl hook",
+    Callback = function()
+        loadstring(game:HttpGet("https://api.luarmor.net/files/v4/loaders/0785b4b8f41683be513badd57f6a71c0.lua"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Luarmor Script",
+                Content = "Luarmor script loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("Luarmor script loaded successfully!")
+        end
+    end
+})
+
+-- Button 2: Project Madara
+InkGameSection:Button({
+    Title = "Project Madara",
+    Callback = function()
+        loadstring(game:HttpGet('https://raw.githubusercontent.com/IsThisMe01/Project-Madara/refs/heads/main/loader.lua'))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Project Madara",
+                Content = "Project Madara loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("Project Madara loaded successfully!")
+        end
+    end
+})
+
+-- Button 3: Vape Voidware Ink Game
+InkGameSection:Button({
+    Title = "Vape Voidware Ink Game",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/VapeVoidware/VW-Add/main/inkgame.lua", true))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Vape Voidware Ink Game",
+                Content = "Vape Voidware Ink Game loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("Vape Voidware Ink Game loaded successfully!")
+        end
+    end
+})
+
+-- Super Ring Projeto Button in Script FESection
+ScriptFESection:Button({
+    Title = "Super Ring Projeto",
+    Callback = function()
+        loadstring(game:HttpGet("https://pastebin.com/raw/ycFj2w5D"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Super Ring Projeto",
+                Content = "Super Ring Projeto loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("Super Ring Projeto loaded successfully!")
+        end
+    end
+})
+
+-- Fly GUI Button in Script FESection
+ScriptFESection:Button({
+    Title = "Fly GUI",
+    Callback = function()
+        loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Gui-Fly-v3-37111"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Fly GUI",
+                Content = "Fly GUI loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("Fly GUI loaded successfully!")
+        end
+    end
+})
+
+-- FE Invisible Fly Button in Script FESection
+ScriptFESection:Button({
+    Title = "FE Invisible Fly",
+    Callback = function()
+        loadstring(game:HttpGet("https://github.com/Sinister-Scripts/Roblox-Exploits/raw/refs/heads/main/FE-Animated-Mobile-Fly"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "FE Invisible Fly",
+                Content = "FE Invisible Fly loaded successfully! Fly + Invisibility activated.",
+                Duration = 5,
+            })
+        else
+            print("FE Invisible Fly loaded successfully!")
+        end
+    end
+})
+
+-- FE Fighter Animation (R6) Button in Script FESection
+ScriptFESection:Button({
+    Title = "FE Fighter Animation (R6)",
+    Desc = "Cracked R6 fighting animations - FE only",
+    Callback = function()
+        loadstring(game:HttpGet("https://github.com/Sinister-Scripts/Roblox-Exploits/raw/refs/heads/main/FE-Fighter-Cracked"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "FE Fighter Animation",
+                Content = "R6 Fighter Animations loaded! Ready to fight in style!",
+                Duration = 6,
+                Icon = "zap"  --    
+            })
+        else
+            print("FE Fighter Animation (R6) loaded from GitHub!")
+        end
+    end
+})
+
+-- Brookhaven Section in ScriptsTab
+local BrookhavenSection = ScriptsTab:Section({
+    Title = "Brookhaven",
+    Icon = "rbxassetid://10023132385"  -- Brookhaven icon
+})
+
+-- Brookhaven Script Button
+BrookhavenSection:Button({
+    Title = "Load Brookhaven Script",
+    Callback = function()
+        loadstring(game:HttpGet("https://pastefy.app/fqYcv7vR/raw"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Brookhaven mystary RP",
+                Content = "Brookhaven script loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("Brookhaven script loaded successfully!")
+        end
+    end
+})
+
+-- F1 Hub Button
+BrookhavenSection:Button({
+    Title = "F1 Hub",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/OpenSourceEngine/Script/refs/heads/main/Brookhaven.lua"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "F1 Hub",
+                Content = "F1 Hub loaded successfully for Brookhaven!",
+                Duration = 5,
+            })
+        else
+            print("F1 Hub loaded successfully for Brookhaven!")
+        end
+    end
+})
+
+-- Mango Hub Button
+BrookhavenSection:Button({
+    Title = "Mango Hub",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/rogelioajax/lua/main/MangoHub", true))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Mango Hub",
+                Content = "Mango Hub loaded successfully for Brookhaven!",
+                Duration = 5,
+            })
+        else
+            print("Mango Hub loaded successfully for Brookhaven!")
+        end
+    end
+})
+
+-- SP Hub Button
+BrookhavenSection:Button({
+    Title = "SP Hub",
+    Callback = function()
+        loadstring(game:HttpGet("https://rawscripts.net/raw/Brookhaven-RP-Sp-Hub-63058"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "SP Hub",
+                Content = "SP Hub loaded successfully for Brookhaven!",
+                Duration = 5,
+            })
+        else
+            print("SP Hub loaded successfully for Brookhaven!")
+        end
+    end
+})
+
+-- FE Spider Animation Button in Script FESection
+ScriptFESection:Button({
+    Title = "FE Spider Animation",
+    Callback = function()
+        loadstring(game:HttpGet("https://pastebin.com/raw/C2ixw5i9"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "FE Spider Animation",
+                Content = "FE Spider Animation loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("FE Spider Animation loaded successfully!")
+        end
+    end
+})
+
+-- Fake Gamepasses Button in Script FESection
+ScriptFESection:Button({
+    Title = "Fake Gamepasses V2",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/Ahma174/Fake-Gamepasses/refs/heads/main/V2"))()
+        if Window and Window.Notify then
+            Window:Notify({
+                Title = "Fake Gamepasses V2",
+                Content = "Fake Gamepasses V2 loaded successfully!",
+                Duration = 5,
+            })
+        else
+            print("Fake Gamepasses V2 loaded successfully!")
+        end
+    end
+})
+
+-- Gravity Toggle in Main Section
+local gravityEnabled = false
+local gravityConnection
+local gravityValue = 50
+
+MainSection:Toggle({
+    Title = "Gravity On/Off",
+    Desc = "Control player gravity with auto-respawn support",
+    Default = false,
+    Callback = function(state)
+        gravityEnabled = state
+        
+        local function setGravity()
+            local player = game.Players.LocalPlayer
+            local character = player.Character
+            if character then
+                local humanoid = character:FindFirstChildOfClass("Humanoid")
+                local rootPart = character:FindFirstChild("HumanoidRootPart")
+                
+                if humanoid and rootPart then
+                    if gravityEnabled then
+                        -- Set custom gravity
+                        workspace.Gravity = gravityValue
+                    else
+                        -- Reset to default gravity
+                        workspace.Gravity = 196.2
+                    end
+                end
+            end
+        end
+        
+        if gravityEnabled then
+            -- Apply gravity to current character
+            setGravity()
+            
+            -- Connect to character added for respawn (LOOP SUPPORT)
+            gravityConnection = game.Players.LocalPlayer.CharacterAdded:Connect(function(character)
+                task.wait(1) -- Wait for character to load
+                if gravityEnabled then
+                    setGravity()
+                    if Window and Window.Notify then
+                        Window:Notify({
+                            Title = "Gravity",
+                            Content = "Gravity reactivated for new character!",
+                            Duration = 3,
+                        })
+                    end
+                end
+            end)
+            
+            -- Show notification
+            if Window and Window.Notify then
+                Window:Notify({
+                    Title = "Gravity",
+                    Content = "Gravity activated! Current: " .. gravityValue,
+                    Duration = 3,
+                })
+            end
+            
+        else
+            -- Disable gravity
+            if gravityConnection then
+                gravityConnection:Disconnect()
+                gravityConnection = nil
+            end
+            
+            -- Reset gravity
+            workspace.Gravity = 196.2
+            
+            -- Show notification
+            if Window and Window.Notify then
+                Window:Notify({
+                    Title = "Gravity",
+                    Content = "Gravity disabled!",
+                    Duration = 3,
+                })
+            end
+        end
+    end
+})
+
+-- Gravity Slider in Main Section
+MainSection:Slider({
+    Title = "Gravity Value",
+    Desc = "Set gravity strength (1-100)",
+    Step = 1,
+    Value = {
+        Min = 1,
+        Max = 100,
+        Default = 50,
+    },
+    Callback = function(value)
+        gravityValue = value
+        -- Apply immediately if gravity is enabled
+        if gravityEnabled then
+            workspace.Gravity = gravityValue
+            if Window and Window.Notify then
+                Window:Notify({
+                    Title = "Gravity",
+                    Content = "Gravity updated to: " .. gravityValue,
+                    Duration = 2,
+                })
+            end
+        end
+    end
+})
